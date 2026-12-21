@@ -224,10 +224,7 @@ html, body, #rl-app, #rl-bg {
 	margin-top: 14px;
 }
 
-/* Vibrant Primary Sign In Button */
-.btn-primary,
-.btn-success,
-button[type="submit"].btn,
+/* Vibrant Primary Sign In Button (Login Screen Only) */
 #V-Login button[type="submit"],
 #V-Login .buttonLogin {
 	background: linear-gradient(135deg, #2563eb 0%, #0284c7 52%, #d97706 100%) !important;
@@ -242,9 +239,6 @@ button[type="submit"].btn,
 	transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
 }
 
-.btn-primary:hover,
-.btn-success:hover,
-button[type="submit"].btn:hover,
 #V-Login button[type="submit"]:hover,
 #V-Login .buttonLogin:hover {
 	filter: brightness(1.09);
@@ -252,9 +246,41 @@ button[type="submit"].btn:hover,
 	box-shadow: 0 14px 32px rgba(37, 99, 235, 0.52), 0 0 18px rgba(251, 191, 36, 0.28) !important;
 }
 
-.btn-primary:active,
 #V-Login .buttonLogin:active {
 	transform: translateY(0);
+}
+
+/* Compact In-App Primary & Compose ("New message") Buttons — never clip inside toolbar */
+.btn-primary,
+.btn-success,
+.buttonCompose {
+	background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+	border: 1px solid rgba(125, 211, 252, 0.4) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+	border-radius: 8px !important;
+	padding: 5px 12px !important;
+	line-height: 1.25 !important;
+	font-size: 13px !important;
+	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+}
+
+.buttonCompose {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px;
+	height: 30px !important;
+	min-height: 0 !important;
+	padding: 0 12px !important;
+	white-space: nowrap !important;
+	overflow: visible !important;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.buttonCompose:hover {
+	filter: brightness(1.08);
 }
 
 /* Clickable AGPL-3.0 Source Code Footer */
