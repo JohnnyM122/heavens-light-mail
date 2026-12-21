@@ -1,5 +1,6 @@
 /*
- * Heaven's Light Mail — Accessibility Controls (Font Size, High Contrast, Reading Mode, Motion, Focus)
+ * Heaven's Light Mail — Email Profile Picture + Accessibility Controls
+ * (Sender Avatars, Self-Service Picture Upload, Font Size, High Contrast, Reading Mode, Motion, Focus)
  * Licensed under GNU AGPL-3.0-or-later
  * Source: https://github.com/JohnnyM122/heavens-light-mail
  */
@@ -7,6 +8,7 @@
   'use strict';
 
   var STORAGE_KEY = 'hl_mail_a11y_v1';
+  var MAIL_DOMAIN = 'heavenslight.online';
   var DEFAULTS = {
     fontScale: 100, // 85 to 160 (%)
     colorScheme: 'dark', // 'dark' | 'light' | 'auto'
@@ -16,6 +18,11 @@
     reducedMotion: false,
     focusRing: false
   };
+
+  var avatarVersion = Date.now();
+  var currentAccountEmail = '';
+  var pendingAvatarDataUrl = '';
+  var sessionCanEdit = false;
 
   function loadPrefs() {
     var out = Object.assign({}, DEFAULTS);
@@ -52,10 +59,195 @@
 
   var state = loadPrefs();
 
+  function extractHlEmail(text) {
+    if (!text) return '';
+    var m = String(text).toLowerCase().match(/[a-z0-9._%+-]+@heavenslight\.online/);
+    return m ? m[0] : '';
+  }
+
+  function detectLoggedInEmail() {
+    var sysBtn = document.getElementById('V-SystemDropDown');
+    if (sysBtn) {
+      var found = extractHlEmail(sysBtn.textContent || '');
+      if (found) return found;
+    }
+    var titleMatch = extractHlEmail(document.title || '');
+    if (titleMatch) return titleMatch;
+    return '';
+  }
+
+  function avatarUrlFor(email) {
+    return '/hl-avatar/' + encodeURIComponent(email) + '?v=' + avatarVersion;
+  }
+
+  function cropFileToSquareDataUrl(file, size, cb) {
+    var reader = new FileReader();
+    reader.onerror = function () {
+      cb(new Error('Could not read the selected image file.'));
+    };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () {
+        cb(new Error('Unsupported or corrupted image file.'));
+      };
+      img.onload = function () {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          var minSide = Math.min(img.width, img.height);
+          var sx = Math.floor((img.width - minSide) / 2);
+          var sy = Math.floor((img.height - minSide) / 2);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          cb(null, canvas.toDataURL('image/jpeg', 0.88));
+        } catch (err) {
+          cb(err);
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setAvatarStatus(text, isError) {
+    var el = document.getElementById('hl-avatar-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'hl-avatar-status' + (isError ? ' is-error' : text ? ' is-ok' : '');
+  }
+
+  function refreshAvatarPreview(email) {
+    var section = document.getElementById('hl-avatar-section');
+    var emailInput = document.getElementById('hl-avatar-email');
+    var imgEl = document.getElementById('hl-avatar-preview-img');
+    var fallbackEl = document.getElementById('hl-avatar-preview-fallback');
+    var embedCheck = document.getElementById('hl-avatar-embed');
+    var passWrap = document.getElementById('hl-avatar-pass-wrap');
+    var removeBtn = document.getElementById('hl-avatar-remove');
+
+    if (!section) return;
+    var addr = email || currentAccountEmail || (emailInput ? emailInput.value.trim().toLowerCase() : '');
+    if (!addr) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    if (emailInput && !emailInput.value) emailInput.value = addr;
+    if (fallbackEl) fallbackEl.textContent = addr.slice(0, 1).toUpperCase();
+
+    fetch('/hl-avatar/' + encodeURIComponent(addr) + '/meta?v=' + avatarVersion, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (meta) {
+        if (!meta) return;
+        sessionCanEdit = Boolean(meta.can_edit_with_session);
+        if (passWrap) passWrap.hidden = sessionCanEdit;
+        if (embedCheck) embedCheck.checked = meta.auto_embed !== false;
+        if (removeBtn) removeBtn.hidden = !meta.has_avatar;
+        if (!pendingAvatarDataUrl && imgEl && fallbackEl) {
+          if (meta.has_avatar) {
+            imgEl.src = avatarUrlFor(addr);
+            imgEl.hidden = false;
+            fallbackEl.hidden = true;
+          } else {
+            imgEl.hidden = true;
+            fallbackEl.hidden = false;
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  function injectHeaderAvatars() {
+    var acct = detectLoggedInEmail();
+    if (acct && acct !== currentAccountEmail) {
+      currentAccountEmail = acct;
+      refreshAvatarPreview(acct);
+    }
+
+    // 1. Account avatar inside SnappyMail top-right dropdown button
+    if (currentAccountEmail) {
+      var sysBtn = document.getElementById('V-SystemDropDown');
+      if (sysBtn) {
+        var existingAcct = sysBtn.querySelector('.hl-acct-avatar');
+        var wantUrl = avatarUrlFor(currentAccountEmail);
+        if (!existingAcct) {
+          var acctImg = document.createElement('img');
+          acctImg.className = 'hl-acct-avatar';
+          acctImg.alt = '';
+          acctImg.src = wantUrl;
+          acctImg.addEventListener('error', function () {
+            acctImg.style.display = 'none';
+          });
+          acctImg.addEventListener('load', function () {
+            acctImg.style.display = 'inline-block';
+          });
+          sysBtn.insertBefore(acctImg, sysBtn.firstChild);
+        } else if (existingAcct.getAttribute('data-v') !== String(avatarVersion)) {
+          existingAcct.setAttribute('data-v', String(avatarVersion));
+          existingAcct.src = wantUrl;
+        }
+      }
+    }
+
+    // 2. Sender avatar inside the currently opened email header
+    var msgRoot = document.getElementById('messageItem');
+    if (msgRoot) {
+      var headerBox =
+        msgRoot.querySelector('.messageHeader') ||
+        msgRoot.querySelector('.b-message-header') ||
+        msgRoot.querySelector('header') ||
+        msgRoot.querySelector('.from');
+      if (headerBox) {
+        var fromEl =
+          headerBox.querySelector('.from') ||
+          headerBox.querySelector('[data-bind*="from"]') ||
+          headerBox.querySelector('a[href^="mailto:"]') ||
+          headerBox;
+        var senderAddr = extractHlEmail(
+          (fromEl && (fromEl.getAttribute('title') || fromEl.getAttribute('href') || fromEl.textContent)) ||
+            headerBox.textContent ||
+            ''
+        );
+        var existingMsgAv = headerBox.querySelector('.hl-msg-sender-avatar');
+        if (senderAddr) {
+          var msgUrl = avatarUrlFor(senderAddr);
+          if (!existingMsgAv) {
+            var av = document.createElement('img');
+            av.className = 'hl-msg-sender-avatar';
+            av.alt = senderAddr;
+            av.setAttribute('data-addr', senderAddr);
+            av.setAttribute('data-v', String(avatarVersion));
+            av.src = msgUrl;
+            av.addEventListener('error', function () {
+              av.style.display = 'none';
+            });
+            av.addEventListener('load', function () {
+              av.style.display = 'inline-block';
+            });
+            var target = fromEl && fromEl.parentElement ? fromEl : headerBox;
+            target.insertBefore(av, target.firstChild);
+          } else if (
+            existingMsgAv.getAttribute('data-addr') !== senderAddr ||
+            existingMsgAv.getAttribute('data-v') !== String(avatarVersion)
+          ) {
+            existingMsgAv.setAttribute('data-addr', senderAddr);
+            existingMsgAv.setAttribute('data-v', String(avatarVersion));
+            existingMsgAv.alt = senderAddr;
+            existingMsgAv.style.display = '';
+            existingMsgAv.src = msgUrl;
+          }
+        } else if (existingMsgAv) {
+          existingMsgAv.remove();
+        }
+      }
+    }
+  }
+
   function applyPrefs(announceText) {
     var root = document.documentElement;
     var app = document.getElementById('rl-app') || document.body;
-    var basePx = Math.round((14 * state.fontScale) / 100 * 10) / 10;
+    var basePx = Math.round(((14 * state.fontScale) / 100) * 10) / 10;
 
     root.style.setProperty('--main-font-size', basePx + 'px');
     root.style.setProperty('--hl-font-scale', String(state.fontScale / 100));
@@ -74,7 +266,6 @@
     root.setAttribute('data-hl-reduced-motion', state.reducedMotion ? 'on' : 'off');
     root.setAttribute('data-hl-focus-ring', state.focusRing ? 'on' : 'off');
 
-    // Sync UI controls if rendered
     var valEl = document.getElementById('hl-a11y-font-val');
     if (valEl) valEl.textContent = state.fontScale + '% (' + basePx + 'px)';
     var slider = document.getElementById('hl-a11y-font-slider');
@@ -109,17 +300,47 @@
     var wrap = document.createElement('div');
     wrap.id = 'hl-a11y-root';
     wrap.innerHTML = [
-      '<button id="hl-a11y-trigger" type="button" class="hl-a11y-trigger" aria-haspopup="dialog" aria-controls="hl-a11y-panel" title="Accessibility & Display Options (Alt+A)" aria-label="Accessibility and text size options">',
+      '<button id="hl-a11y-trigger" type="button" class="hl-a11y-trigger" aria-haspopup="dialog" aria-controls="hl-a11y-panel" title="Profile Picture & Accessibility Options (Alt+A)" aria-label="Profile picture and accessibility options">',
       '  <span class="hl-a11y-icon" aria-hidden="true">Aa</span>',
-      '  <span class="hl-a11y-label">Accessibility</span>',
+      '  <span class="hl-a11y-label">Profile &amp; Display</span>',
       '</button>',
       '<section id="hl-a11y-panel" class="hl-a11y-panel" role="dialog" aria-labelledby="hl-a11y-heading" hidden>',
       '  <div class="hl-a11y-head">',
       '    <div>',
-      '      <h2 id="hl-a11y-heading">Display &amp; Accessibility</h2>',
-      '      <p class="hl-a11y-sub">Saved automatically for this browser (Alt+A)</p>',
+      '      <h2 id="hl-a11y-heading">Profile &amp; Accessibility</h2>',
+      '      <p class="hl-a11y-sub">Email picture &amp; display preferences (Alt+A)</p>',
       '    </div>',
-      '    <button type="button" id="hl-a11y-close" class="hl-a11y-close" aria-label="Close accessibility menu">&times;</button>',
+      '    <button type="button" id="hl-a11y-close" class="hl-a11y-close" aria-label="Close panel">&times;</button>',
+      '  </div>',
+      '  <div id="hl-avatar-section" class="hl-a11y-section hl-avatar-card" hidden>',
+      '    <div class="hl-a11y-row">',
+      '      <span class="hl-a11y-title">My Email Profile Picture</span>',
+      '    </div>',
+      '    <div class="hl-avatar-row">',
+      '      <div class="hl-avatar-preview-wrap">',
+      '        <img id="hl-avatar-preview-img" class="hl-avatar-preview-img" alt="Email profile picture" hidden />',
+      '        <span id="hl-avatar-preview-fallback" class="hl-avatar-preview-fallback">?</span>',
+      '      </div>',
+      '      <div class="hl-avatar-controls">',
+      '        <input type="text" id="hl-avatar-email" class="hl-avatar-input" readonly aria-label="Email address" />',
+      '        <label class="hl-avatar-file-btn">',
+      '          Choose New Photo',
+      '          <input type="file" id="hl-avatar-file" accept="image/jpeg,image/png,image/webp" hidden />',
+      '        </label>',
+      '      </div>',
+      '    </div>',
+      '    <label class="hl-avatar-check">',
+      '      <input type="checkbox" id="hl-avatar-embed" checked />',
+      '      <span>Show my photo card on outgoing emails (Gmail, Outlook, Apple Mail, Yahoo)</span>',
+      '    </label>',
+      '    <div id="hl-avatar-pass-wrap" class="hl-avatar-pass-wrap" hidden>',
+      '      <input type="password" id="hl-avatar-password" class="hl-avatar-input" placeholder="Confirm with your email password" autocomplete="current-password" />',
+      '    </div>',
+      '    <div class="hl-avatar-actions">',
+      '      <button type="button" id="hl-avatar-save" class="hl-avatar-save">Save Picture</button>',
+      '      <button type="button" id="hl-avatar-remove" class="hl-avatar-remove" hidden>Remove</button>',
+      '    </div>',
+      '    <div id="hl-avatar-status" class="hl-avatar-status" role="status" aria-live="polite"></div>',
       '  </div>',
       '  <div class="hl-a11y-section">',
       '    <div class="hl-a11y-row">',
@@ -163,7 +384,7 @@
       '    </button>',
       '  </div>',
       '  <div class="hl-a11y-foot">',
-      '    <button type="button" id="hl-a11y-reset" class="hl-a11y-reset">Reset to Defaults</button>',
+      '    <button type="button" id="hl-a11y-reset" class="hl-a11y-reset">Reset Display Defaults</button>',
       '  </div>',
       '  <div id="hl-a11y-live" class="hl-sr-only" role="status" aria-live="polite"></div>',
       '</section>'
@@ -180,6 +401,11 @@
       panel.hidden = !open;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
+        var acct = detectLoggedInEmail();
+        if (acct) {
+          currentAccountEmail = acct;
+          refreshAvatarPreview(acct);
+        }
         var slider = document.getElementById('hl-a11y-font-slider');
         if (slider) slider.focus();
       } else {
@@ -207,6 +433,104 @@
         trigger.setAttribute('aria-expanded', 'false');
       }
     });
+
+    // Avatar file picker
+    var fileInput = document.getElementById('hl-avatar-file');
+    var saveAvatarBtn = document.getElementById('hl-avatar-save');
+    var removeAvatarBtn = document.getElementById('hl-avatar-remove');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        setAvatarStatus('Preparing photo...', false);
+        cropFileToSquareDataUrl(file, 256, function (err, dataUrl) {
+          if (err) {
+            setAvatarStatus(err.message || 'Invalid image.', true);
+            return;
+          }
+          pendingAvatarDataUrl = dataUrl;
+          var imgEl = document.getElementById('hl-avatar-preview-img');
+          var fallbackEl = document.getElementById('hl-avatar-preview-fallback');
+          if (imgEl && fallbackEl) {
+            imgEl.src = dataUrl;
+            imgEl.hidden = false;
+            fallbackEl.hidden = true;
+          }
+          setAvatarStatus('Ready — click Save Picture to apply.', false);
+        });
+      });
+    }
+
+    function submitAvatarChange(removeMode) {
+      var addr = currentAccountEmail || (document.getElementById('hl-avatar-email') || {}).value || '';
+      var passEl = document.getElementById('hl-avatar-password');
+      var passWrap = document.getElementById('hl-avatar-pass-wrap');
+      var embedCheck = document.getElementById('hl-avatar-embed');
+      if (!addr) {
+        setAvatarStatus('Sign in to your @' + MAIL_DOMAIN + ' mailbox first.', true);
+        return;
+      }
+      if (saveAvatarBtn) saveAvatarBtn.disabled = true;
+      setAvatarStatus(removeMode ? 'Removing picture...' : 'Saving picture...', false);
+
+      var payload = {
+        email: addr,
+        password: passEl ? passEl.value : '',
+        auto_embed: embedCheck ? Boolean(embedCheck.checked) : true
+      };
+      if (removeMode) {
+        payload.remove = true;
+      } else if (pendingAvatarDataUrl) {
+        payload.image_data_url = pendingAvatarDataUrl;
+      }
+
+      fetch('/hl-avatar/self-upload', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          return r.json().then(function (data) {
+            return { ok: r.ok, status: r.status, data: data };
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) {
+            if (res.status === 401 && passWrap) {
+              passWrap.hidden = false;
+              if (passEl) passEl.focus();
+            }
+            setAvatarStatus((res.data && res.data.error) || 'Could not update picture.', true);
+            return;
+          }
+          pendingAvatarDataUrl = '';
+          if (fileInput) fileInput.value = '';
+          if (passEl) passEl.value = '';
+          avatarVersion = Date.now();
+          refreshAvatarPreview(addr);
+          injectHeaderAvatars();
+          setAvatarStatus(removeMode ? 'Picture removed.' : 'Email picture saved! Active on new emails immediately.', false);
+        })
+        .catch(function () {
+          setAvatarStatus('Network error while saving picture.', true);
+        })
+        .finally(function () {
+          if (saveAvatarBtn) saveAvatarBtn.disabled = false;
+        });
+    }
+
+    if (saveAvatarBtn) {
+      saveAvatarBtn.addEventListener('click', function () {
+        submitAvatarChange(false);
+      });
+    }
+    if (removeAvatarBtn) {
+      removeAvatarBtn.addEventListener('click', function () {
+        submitAvatarChange(true);
+      });
+    }
 
     function updateFont(next) {
       state.fontScale = Math.max(85, Math.min(160, Math.round(next)));
@@ -253,9 +577,23 @@
     });
 
     applyPrefs('');
+
+    // Observe SnappyMail SPA views so avatars appear as soon as login completes or messages open
+    var debounceTimer = null;
+    var scheduleInject = function () {
+      if (debounceTimer) return;
+      debounceTimer = setTimeout(function () {
+        debounceTimer = null;
+        injectHeaderAvatars();
+      }, 220);
+    };
+    scheduleInject();
+    if (window.MutationObserver && document.body) {
+      var obs = new MutationObserver(scheduleInject);
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
-  // Apply saved settings immediately before full render to avoid flicker
   applyPrefs('');
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', buildPanel);
