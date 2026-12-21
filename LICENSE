@@ -1,0 +1,25 @@
+                    GNU AFFERO GENERAL PUBLIC LICENSE
+                       Version 3, 19 November 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU Affero General Public License is a free, copyleft license for
+software and other kinds of works, specifically designed to ensure
+cooperation with the community in the case of network server software.
+
+  This repository distributes the Heaven's Light Mail configuration,
+custom theme, branding overlays, and Docker stack built on top of
+SnappyMail (https://github.com/the-djmaze/snappymail), which is licensed
+under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
+
+  For the complete text of the GNU Affero General Public License v3.0,
+see https://www.gnu.org/licenses/agpl-3.0.txt or the upstream SnappyMail
+LICENSE file at https://github.com/the-djmaze/snappymail/blob/master/LICENSE.
+
+  Corresponding Source for all modifications running on
+https://email.heavenslight.online is publicly available at:
+https://github.com/JohnnyM122/heavens-light-mail
