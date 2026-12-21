@@ -361,3 +361,398 @@ input, select, textarea {
 .messageListItem.unseen {
 	border-left-color: #f59e0b;
 }
+
+/* =========================================================================
+ * ACCESSIBILITY & TEXT SCALING CONTROLS (WCAG 2.2)
+ * ========================================================================= */
+
+.hl-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.hl-skip-link {
+	position: fixed;
+	top: -60px;
+	left: 12px;
+	z-index: 100000;
+	background: #1d4ed8;
+	color: #ffffff !important;
+	padding: 10px 16px;
+	border-radius: 8px;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+	transition: top 120ms ease;
+}
+
+.hl-skip-link:focus {
+	top: 12px;
+	outline: 3px solid #facc15;
+	outline-offset: 2px;
+}
+
+/* Scale email list, folders, compose editor, and message body cleanly with --main-font-size */
+#rl-app,
+#rl-app .messageListItem,
+#rl-app .b-folders,
+#rl-app .b-content,
+#rl-app #messageItem,
+#rl-app #messageItem .b-text-part,
+#rl-app .squire-editor {
+	font-size: var(--main-font-size, 14px);
+}
+
+#rl-app #messageItem .b-text-part {
+	line-height: 1.55;
+}
+
+/* Floating Accessibility Trigger Button (bottom-right, never blocks SnappyMail bottom-left icons) */
+.hl-a11y-trigger {
+	position: fixed;
+	right: 16px;
+	bottom: 14px;
+	z-index: 9998;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 13px;
+	border-radius: 999px;
+	background: rgba(15, 23, 42, 0.92);
+	border: 1px solid rgba(251, 191, 36, 0.45);
+	color: #f8fafc;
+	font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(10px);
+	transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.hl-a11y-trigger:hover,
+.hl-a11y-trigger:focus-visible {
+	background: rgba(30, 58, 138, 0.96);
+	border-color: #facc15;
+	transform: translateY(-1px);
+	outline: 2px solid #facc15;
+	outline-offset: 2px;
+}
+
+.hl-a11y-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #2563eb, #d97706);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+}
+
+/* Accessibility Drawer Panel */
+.hl-a11y-panel {
+	position: fixed;
+	right: 16px;
+	bottom: 58px;
+	z-index: 9999;
+	width: min(340px, calc(100vw - 32px));
+	max-height: calc(100vh - 84px);
+	overflow-y: auto;
+	padding: 16px;
+	border-radius: 16px;
+	background: rgba(15, 23, 42, 0.97);
+	border: 1px solid rgba(251, 191, 36, 0.36);
+	color: #f8fafc;
+	font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+	font-size: 13.5px;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+	backdrop-filter: blur(14px);
+}
+
+.hl-a11y-panel[hidden] {
+	display: none !important;
+}
+
+.hl-a11y-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 12px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.hl-a11y-head h2 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 800;
+	color: #ffffff;
+}
+
+.hl-a11y-sub {
+	margin: 2px 0 0;
+	font-size: 11.5px;
+	color: #94a3b8;
+}
+
+.hl-a11y-close {
+	background: rgba(30, 41, 59, 0.9);
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	color: #f8fafc;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.hl-a11y-section {
+	margin-bottom: 12px;
+}
+
+.hl-a11y-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 6px;
+}
+
+.hl-a11y-title {
+	font-weight: 700;
+	font-size: 13px;
+	color: #e2e8f0;
+}
+
+.hl-a11y-val {
+	font-size: 12px;
+	font-weight: 700;
+	color: #fde68a;
+	font-variant-numeric: tabular-nums;
+}
+
+.hl-a11y-font-controls {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.hl-a11y-font-controls input[type="range"] {
+	flex: 1;
+	accent-color: #3b82f6;
+	cursor: pointer;
+}
+
+.hl-a11y-step {
+	padding: 5px 10px;
+	border-radius: 8px;
+	background: #1e293b;
+	border: 1px solid rgba(148, 163, 184, 0.35);
+	color: #ffffff;
+	font-weight: 800;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.hl-a11y-step:hover {
+	background: #2563eb;
+}
+
+.hl-a11y-seg {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+}
+
+.hl-a11y-seg button {
+	padding: 6px 8px;
+	border-radius: 8px;
+	background: #1e293b;
+	border: 1px solid rgba(148, 163, 184, 0.28);
+	color: #cbd5e1;
+	font-weight: 700;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.hl-a11y-seg button[aria-pressed="true"] {
+	background: #2563eb;
+	border-color: #93c5fd;
+	color: #ffffff;
+}
+
+.hl-a11y-toggles {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.hl-a11y-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	text-align: left;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(30, 41, 59, 0.72);
+	border: 1px solid rgba(148, 163, 184, 0.22);
+	color: #f1f5f9;
+	cursor: pointer;
+}
+
+.hl-a11y-toggle strong {
+	display: block;
+	font-size: 12.5px;
+	color: #ffffff;
+}
+
+.hl-a11y-toggle small {
+	display: block;
+	font-size: 11px;
+	color: #94a3b8;
+	margin-top: 1px;
+}
+
+.hl-a11y-toggle[aria-pressed="true"] {
+	background: rgba(37, 99, 235, 0.28);
+	border-color: #60a5fa;
+}
+
+.hl-a11y-pill {
+	flex-shrink: 0;
+	width: 34px;
+	height: 19px;
+	border-radius: 999px;
+	background: #475569;
+	position: relative;
+	transition: background-color 140ms ease;
+}
+
+.hl-a11y-pill::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: #ffffff;
+	transition: transform 140ms ease;
+}
+
+.hl-a11y-toggle[aria-pressed="true"] .hl-a11y-pill {
+	background: #22c55e;
+}
+
+.hl-a11y-toggle[aria-pressed="true"] .hl-a11y-pill::after {
+	transform: translateX(15px);
+}
+
+.hl-a11y-foot {
+	padding-top: 8px;
+	border-top: 1px solid rgba(148, 163, 184, 0.2);
+	display: flex;
+	justify-content: flex-end;
+}
+
+.hl-a11y-reset {
+	background: transparent;
+	border: 1px solid rgba(148, 163, 184, 0.35);
+	color: #cbd5e1;
+	padding: 5px 10px;
+	border-radius: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.hl-a11y-reset:hover {
+	color: #ffffff;
+	border-color: #f8fafc;
+}
+
+/* Mode 1: High Contrast (WCAG AAA) */
+html[data-hl-contrast="high"] {
+	--main-color: #ffffff !important;
+	--main-bg-color: #000000 !important;
+	--main-bg-image: none !important;
+	--panel-bg-clr: #000000 !important;
+	--login-bg-color: #000000 !important;
+	--login-border: 2px solid #facc15 !important;
+	--border-color: #facc15 !important;
+	--hr-color: #facc15 !important;
+	--link-color: #fde047 !important;
+	--message-list-toolbar-bg-color: #000000 !important;
+	--message-header-bg-clr: #0a0a0a !important;
+	--folders-color: #ffffff !important;
+	--folders-selected-bg-color: #1d4ed8 !important;
+	--folders-selected-color: #ffffff !important;
+	--input-clr: #ffffff !important;
+	--input-bg-clr: #000000 !important;
+	--input-border-clr: #ffffff !important;
+	--btn-clr: #ffffff !important;
+	--btn-bg-clr: #000000 !important;
+	--btn-border-clr: #ffffff !important;
+}
+
+html[data-hl-contrast="high"] #rl-app[data-color-scheme="light"] {
+	--main-color: #000000 !important;
+	--main-bg-color: #ffffff !important;
+	--panel-bg-clr: #ffffff !important;
+	--login-bg-color: #ffffff !important;
+	--login-border: 2px solid #000000 !important;
+	--border-color: #000000 !important;
+	--link-color: #0000cc !important;
+	--input-clr: #000000 !important;
+	--input-bg-clr: #ffffff !important;
+	--input-border-clr: #000000 !important;
+	--folders-color: #000000 !important;
+}
+
+/* Mode 2: Readable / Dyslexia-Friendly Font & Wide Spacing */
+html[data-hl-dyslexic="on"] #rl-app,
+html[data-hl-dyslexic="on"] #rl-app * {
+	font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif !important;
+	letter-spacing: 0.035em !important;
+	word-spacing: 0.12em !important;
+}
+
+html[data-hl-dyslexic="on"] #rl-app #messageItem .b-text-part,
+html[data-hl-dyslexic="on"] #rl-app .messageListItem {
+	line-height: 1.65 !important;
+}
+
+/* Mode 3: Underline All Links */
+html[data-hl-underline-links="on"] a {
+	text-decoration: underline !important;
+	text-underline-offset: 2px !important;
+}
+
+/* Mode 4: Strong Keyboard Focus Rings */
+html[data-hl-focus-ring="on"] :focus,
+html[data-hl-focus-ring="on"] :focus-visible {
+	outline: 3px solid #facc15 !important;
+	outline-offset: 2px !important;
+}
+
+/* Mode 5: Reduce Motion */
+html[data-hl-reduced-motion="on"] *,
+html[data-hl-reduced-motion="on"] *::before,
+html[data-hl-reduced-motion="on"] *::after {
+	animation-duration: 0.001ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.001ms !important;
+	scroll-behavior: auto !important;
+}
