@@ -58,4 +58,22 @@ fi
 
 chown -R www-data:www-data /var/lib/snappymail/
 
+# Proxy /hl-avatar/ to the Heaven's Light avatar service so avatars stay same-origin ('self') under SnappyMail's strict CSP
+if [ -f /etc/nginx/nginx.conf ] && ! grep -q "location \^~ /hl-avatar/" /etc/nginx/nginx.conf; then
+    php -r '
+        $conf = file_get_contents("/etc/nginx/nginx.conf");
+        $block = "    location ^~ /hl-avatar/ {\n"
+               . "      proxy_pass http://host.docker.internal:3000/api/mail-avatars/;\n"
+               . "      proxy_set_header Host \$host;\n"
+               . "      proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;\n"
+               . "      proxy_set_header X-Forwarded-Proto https;\n"
+               . "      client_max_body_size 4M;\n"
+               . "    }\n\n    location ^~ /data";
+        $updated = preg_replace("/\s*location \^~ \/data/", "\n" . $block, $conf, 1);
+        if ($updated && $updated !== $conf) {
+            file_put_contents("/etc/nginx/nginx.conf", $updated);
+        }
+    '
+fi
+
 exec /entrypoint.sh
