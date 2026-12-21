@@ -1,0 +1,66 @@
+<div class="hl-login-hero">
+	<div class="hl-login-banner-strip" aria-hidden="true"></div>
+	<div class="hl-login-brand">
+		<img class="hl-login-logo" src="snappymail/v/3.3.3/themes/HeavensLight/images/community-logo.png" alt="Heaven's Light Logo" width="76" height="76" />
+		<h1 class="hl-login-title">Heaven&#39;s Light Mail</h1>
+		<p class="hl-login-subtitle">Official @heavenslight.online Webmail</p>
+	</div>
+</div>
+<div class="descWrapper" data-bind="visible: '' !== loadingDesc, text: loadingDesc" style="display:none"></div>
+<div class="alert" data-bind="hidden: !submitError()" hidden="">
+	<a href="#" class="close" data-bind="click: hideError">×</a>
+	<span data-bind="text: submitError"></span>
+	<p data-bind="visible: '' !== submitErrorAdditional()">
+		<span data-i18n="GLOBAL/SERVER_MESSAGE"></span>:
+		<!-- ko text: submitErrorAdditional --><!-- /ko -->
+	</p>
+</div>
+<form action="#/" spellcheck="false" method="POST"
+	data-bind="submit: submitForm, css: {'errorAnimated': formError, 'submitting': submitRequest()}">
+	<div class="controls" data-bind="css: {'error': emailError}">
+		<span class="fontastic">✉</span>
+		<input name="Email" required="" type="text" class="input-block-level" pattern="[^@\s]+(@[^\s]+)?" inputmode="email"
+			autofocus="" autocomplete="email" autocorrect="off" autocapitalize="off"
+			data-bind="textInput: email, disable: submitRequest"
+			data-i18n="[placeholder]GLOBAL/EMAIL">
+	</div>
+	<div class="controls" data-bind="css: {'error': passwordError}">
+		<span class="fontastic">🔑</span>
+		<input name="Password" required="" type="password" class="input-block-level"
+			autocomplete="current-password" autocorrect="off" autocapitalize="off"
+			data-bind="textInput: password, disable: submitRequest, attr: {type: showPassphrase() ? 'text' : 'password'}"
+			data-i18n="[placeholder]GLOBAL/PASSWORD">
+		<span class="showPassphrase fontastic" tabindex="0" role="switch"
+			data-bind="text: showPassphrase() ? '🕶' : '👁', toggle: showPassphrase,
+				attr: {'aria-checked': showPassphrase}"
+			data-i18n="[title]GLOBAL/SHOW_PASSPHRASE">👁</span>
+	</div>
+	<div id="plugin-Login-BottomControlGroup"></div>
+	<div class="controls hl-login-meta-row" style="display: flex; align-items: center; justify-content: space-between;">
+		<div class="e-checkbox" tabindex="0" data-bind="toggle: signMe">
+			<i role="checkbox" class="fontastic" data-bind="text: signMe() ? '☑' : '☐'"></i>
+			<span data-i18n="LOGIN/LABEL_SIGN_ME"></span>
+		</div>
+		<div class="language-buttons">
+			<a href="#" class="language-button fontastic"
+				data-bind="visible: allowLanguagesOnLogin, click: selectLanguage, css: { 'icon-spinner' : langRequest }"
+				data-i18n="[title]POPUPS_LANGUAGES/TITLE_LANGUAGES">
+				🌍
+			</a>
+		</div>
+	</div>
+	<div class="hl-login-submit-wrap">
+		<button class="btn btn-large buttonLogin"
+			data-bind="command: submitCommand"
+			data-i18n="LOGIN/BUTTON_SIGN_IN"></button>
+	</div>
+</form>
+<footer class="hl-login-footer">
+	<a class="hl-source-pill" href="https://github.com/JohnnyM122/heavens-light-mail" target="_blank" rel="noopener noreferrer">
+		<span>&lt;/&gt; AGPL-3.0 Source Code</span>
+		<span aria-hidden="true">↗</span>
+	</a>
+	<a class="hl-home-link" href="https://heavenslight.online" target="_blank" rel="noopener noreferrer">
+		heavenslight.online
+	</a>
+</footer>
