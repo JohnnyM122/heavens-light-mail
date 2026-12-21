@@ -13,7 +13,8 @@ RUN set -eu; \
     cp /tmp/hl-theme/HeavensLight/images/favicon.svg "/snappymail/snappymail/v/${SM_VER}/static/favicon.svg" 2>/dev/null || true; \
     cp /tmp/hl-theme/HeavensLight/images/favicon.ico "/snappymail/snappymail/v/${SM_VER}/static/favicon.ico" 2>/dev/null || true; \
     cp /tmp/hl-theme/HeavensLight/images/community-logo.png "/snappymail/snappymail/v/${SM_VER}/static/apple-touch-icon.png" 2>/dev/null || true; \
-    chown -R www-data:www-data "/snappymail/snappymail/v/${SM_VER}/themes/HeavensLight" "/snappymail/snappymail/v/${SM_VER}/app/templates/Views/User/Login.html"; \
+    chown -R www-data:www-data "/snappymail/snappymail/v/${SM_VER}/themes/HeavensLight" "/snappymail/snappymail/v/${SM_VER}/app/templates/Views/User/Login.html" "/snappymail/snappymail/v/${SM_VER}/static"; \
+    chmod -R a+rX "/snappymail/snappymail/v/${SM_VER}/themes/HeavensLight" "/snappymail/snappymail/v/${SM_VER}/app/templates/Views/User/Login.html" "/snappymail/snappymail/v/${SM_VER}/static/favicon.svg" "/snappymail/snappymail/v/${SM_VER}/static/favicon.ico" "/snappymail/snappymail/v/${SM_VER}/static/apple-touch-icon.png"; \
     rm -rf /tmp/hl-theme /tmp/hl-templates; \
     chmod +x /custom-entrypoint.sh
 
