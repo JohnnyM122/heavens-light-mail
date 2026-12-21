@@ -47,6 +47,7 @@ if [ -f "${CFG_FILE}" ]; then
         $ini = $setKey($ini, "webmail", "allow_additional_accounts", "On");
         $ini = $setKey($ini, "webmail", "allow_additional_identities", "On");
         $ini = $setKey($ini, "webmail", "attachment_size_limit", "25");
+        $ini = $setKey($ini, "webmail", "min_refresh_interval", "1");
         $ini = $setKey($ini, "login", "default_domain", "\"heavenslight.online\"");
         $ini = $setKey($ini, "login", "determine_user_domain", "Off");
         $ini = $setKey($ini, "login", "sign_me_auto", "\"DefaultOn\"");
