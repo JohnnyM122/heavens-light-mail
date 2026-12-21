@@ -265,16 +265,36 @@ html, body, #rl-app, #rl-bg {
 	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
+#rl-left .buttonCompose,
 .buttonCompose {
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center !important;
-	gap: 6px;
-	height: 30px !important;
-	min-height: 0 !important;
-	padding: 0 12px !important;
+	gap: 6px !important;
+	box-sizing: border-box !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	max-height: none !important;
+	width: auto !important;
+	max-width: calc(100% - 12px) !important;
+	padding: 0 14px !important;
+	margin: 0 !important;
+	line-height: 1 !important;
+	vertical-align: middle !important;
 	white-space: nowrap !important;
-	overflow: visible !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+}
+
+#rl-left .buttonCompose .buttonComposeText,
+.buttonCompose .buttonComposeText {
+	line-height: 1 !important;
+	display: inline-block !important;
+}
+
+.buttonCompose.btn-warning {
+	background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+	border-color: rgba(253, 224, 71, 0.55) !important;
 }
 
 .btn-primary:hover,
