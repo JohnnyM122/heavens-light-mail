@@ -12,6 +12,7 @@
   var DEFAULTS = {
     fontScale: 100, // 85 to 160 (%)
     colorScheme: 'dark', // 'dark' | 'light' | 'auto'
+    autoRefreshInbox: true, // automatically check for new mail every 60 seconds
     highContrast: false,
     dyslexicReading: false,
     underlineLinks: false,
@@ -39,6 +40,9 @@
           }
           if (parsed.colorScheme === 'dark' || parsed.colorScheme === 'light' || parsed.colorScheme === 'auto') {
             out.colorScheme = parsed.colorScheme;
+          }
+          if (typeof parsed.autoRefreshInbox === 'boolean') {
+            out.autoRefreshInbox = parsed.autoRefreshInbox;
           }
           out.highContrast = Boolean(parsed.highContrast);
           out.dyslexicReading = Boolean(parsed.dyslexicReading);
@@ -272,6 +276,7 @@
     if (slider) slider.value = String(state.fontScale);
 
     var map = {
+      'hl-a11y-autorefresh': state.autoRefreshInbox,
       'hl-a11y-contrast': state.highContrast,
       'hl-a11y-dyslexic': state.dyslexicReading,
       'hl-a11y-links': state.underlineLinks,
@@ -362,6 +367,10 @@
       '    </div>',
       '  </div>',
       '  <div class="hl-a11y-section hl-a11y-toggles">',
+      '    <button type="button" id="hl-a11y-autorefresh" class="hl-a11y-toggle" aria-pressed="true">',
+      '      <span><strong>Auto-Refresh Inbox (Every 1 min)</strong><small>Checks for new messages automatically</small></span>',
+      '      <span class="hl-a11y-pill" aria-hidden="true"></span>',
+      '    </button>',
       '    <button type="button" id="hl-a11y-contrast" class="hl-a11y-toggle" aria-pressed="false">',
       '      <span><strong>High Contrast Mode</strong><small>Maximum text &amp; border visibility</small></span>',
       '      <span class="hl-a11y-pill" aria-hidden="true"></span>',
@@ -564,6 +573,7 @@
       });
     }
 
+    bindToggle('hl-a11y-autorefresh', 'autoRefreshInbox', 'Auto-refresh inbox every 1 minute');
     bindToggle('hl-a11y-contrast', 'highContrast', 'High contrast mode');
     bindToggle('hl-a11y-dyslexic', 'dyslexicReading', 'Readable font and spacing');
     bindToggle('hl-a11y-links', 'underlineLinks', 'Underline all links');
@@ -577,6 +587,34 @@
     });
 
     applyPrefs('');
+
+    // Automatic 1-minute inbox refresh when signed in and viewing mailbox
+    var lastAutoRefreshAt = Date.now();
+    function triggerInboxRefresh() {
+      if (!state.autoRefreshInbox) return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      if (!detectLoggedInEmail()) return;
+      // Avoid interrupting active compose modal, settings screen, or typing in an input
+      if (document.querySelector('#V-PopupsCompose.show, .b-compose.show, #V-Login:not([hidden])')) return;
+      var activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable)) {
+        return;
+      }
+      var reloadBtn =
+        document.querySelector('[data-i18n="[title]MESSAGE_LIST/BUTTON_RELOAD"]') ||
+        document.querySelector('a[data-bind*="click: reload"]');
+      if (reloadBtn && reloadBtn.offsetParent !== null) {
+        lastAutoRefreshAt = Date.now();
+        reloadBtn.click();
+      }
+    }
+
+    setInterval(triggerInboxRefresh, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && Date.now() - lastAutoRefreshAt >= 60000) {
+        setTimeout(triggerInboxRefresh, 1200);
+      }
+    });
 
     // Observe SnappyMail SPA views so avatars appear as soon as login completes or messages open
     var debounceTimer = null;
