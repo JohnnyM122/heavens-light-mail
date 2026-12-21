@@ -20,9 +20,9 @@
 	<div class="controls" data-bind="css: {'error': emailError}">
 		<span class="fontastic">✉</span>
 		<input name="Email" required="" type="text" class="input-block-level" pattern="[^@\s]+(@[^\s]+)?" inputmode="email"
-			autofocus="" autocomplete="email" autocorrect="off" autocapitalize="off"
+			autofocus="" autocomplete="username" autocorrect="off" autocapitalize="off"
 			data-bind="textInput: email, disable: submitRequest"
-			data-i18n="[placeholder]GLOBAL/EMAIL">
+			placeholder="Username or Email (e.g. johnnylm)">
 	</div>
 	<div class="controls" data-bind="css: {'error': passwordError}">
 		<span class="fontastic">🔑</span>
