@@ -1,0 +1,172 @@
+/*
+ * Heaven's Light Mail — Custom SnappyMail Theme
+ * Licensed under GNU AGPL-3.0-or-later (matching upstream SnappyMail)
+ * Source: https://github.com/JohnnyM122/heavens-light-mail
+ */
+
+:root {
+	color-scheme: dark;
+
+	/* MAIN */
+	--main-color: #f1f5f9;
+	--main-bg-color: #0b1120;
+	--main-bg-image: radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.24), transparent 55%),
+		radial-gradient(circle at 80% 100%, rgba(217, 119, 6, 0.16), transparent 55%),
+		linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+	--main-bg-size: cover;
+	--link-color: #60a5fa;
+	--border-color: rgba(148, 163, 184, 0.18);
+	--hr-color: rgba(148, 163, 184, 0.16);
+
+	--panel-bg-clr: #0f172a;
+
+	/* LOADING */
+	--loading-color: #f8fafc;
+	--loading-text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+
+	/* LOGIN */
+	--login-color: #f1f5f9;
+	--login-bg-color: rgba(15, 23, 42, 0.88);
+	--login-box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(148, 163, 184, 0.16);
+	--login-border: 1px solid rgba(96, 165, 250, 0.24);
+	--login-border-radius: 16px;
+
+	/* MENU */
+	--dropdown-menu-color: #cbd5e1;
+	--dropdown-menu-bg-color: #111c33;
+	--dropdown-menu-hover-bg-color: #1e3a8a;
+	--dropdown-menu-hover-color: #ffffff;
+	--dropdown-menu-disable-color: #64748b;
+
+	/* FOLDERS */
+	--folders-color: #e2e8f0;
+	--folders-disabled-color: #64748b;
+	--folders-selected-color: #ffffff;
+	--folders-selected-bg-color: rgba(37, 99, 235, 0.34);
+	--folders-focused-color: #ffffff;
+	--folders-focused-bg-color: rgba(37, 99, 235, 0.48);
+	--folders-hover-color: #ffffff;
+	--folders-hover-bg-color: rgba(51, 65, 85, 0.6);
+	--folders-drop-color: #fef3c7;
+	--folders-drop-bg-color: rgba(217, 119, 6, 0.35);
+
+	/* SETTINGS */
+	--settings-menu-color: #e2e8f0;
+	--settings-menu-selected-color: #ffffff;
+	--settings-menu-selected-bg-color: rgba(37, 99, 235, 0.34);
+	--settings-menu-hover-color: #ffffff;
+	--settings-menu-hover-bg-color: rgba(51, 65, 85, 0.6);
+
+	/* MESSAGES */
+	--message-list-toolbar-bg-color: #0d1526;
+	--message-header-bg-clr: #111c33;
+
+	/* DIALOGS */
+	--dialog-clr: #f1f5f9;
+	--dialog-bg-clr: #0f172a;
+	--dialog-border-clr: rgba(148, 163, 184, 0.22);
+
+	/* FORMS */
+	--btn-clr: #f8fafc;
+	--btn-bg-clr: #1e293b;
+	--btn-border-clr: rgba(148, 163, 184, 0.24);
+
+	--input-clr: #f8fafc;
+	--input-bg-clr: #0b1222;
+	--input-border-clr: rgba(148, 163, 184, 0.32);
+}
+
+#rl-app[data-color-scheme="light"] {
+	color-scheme: light;
+	--main-color: #0f172a;
+	--main-bg-color: #f1f5f9;
+	--main-bg-image: linear-gradient(160deg, #eff6ff 0%, #f8fafc 60%, #fefce8 100%);
+	--panel-bg-clr: #ffffff;
+	--login-color: #0f172a;
+	--login-bg-color: rgba(255, 255, 255, 0.96);
+	--login-border: 1px solid #cbd5e1;
+	--message-list-toolbar-bg-color: #f8fafc;
+	--message-header-bg-clr: #f1f5f9;
+	--dialog-clr: #0f172a;
+	--dialog-bg-clr: #ffffff;
+	--btn-clr: #0f172a;
+	--btn-bg-clr: #ffffff;
+	--input-clr: #0f172a;
+	--input-bg-clr: #ffffff;
+	--input-border-clr: #cbd5e1;
+	--folders-color: #1e293b;
+	--folders-selected-bg-color: #dbeafe;
+	--folders-selected-color: #1e3a8a;
+	--folders-hover-bg-color: #e2e8f0;
+	--folders-hover-color: #0f172a;
+}
+
+/* Heaven's Light Mail Login Brand Header */
+#V-Login .LoginForm::before,
+.b-login-content::before {
+	content: "Heaven's Light Mail";
+	display: block;
+	font-size: 1.35rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: #f8fafc;
+	text-align: center;
+	padding-top: 64px;
+	margin-bottom: 12px;
+	background: url("images/logo.svg") no-repeat center top / 52px 52px;
+}
+
+#rl-app[data-color-scheme="light"] #V-Login .LoginForm::before,
+#rl-app[data-color-scheme="light"] .b-login-content::before {
+	color: #0f172a;
+}
+
+/* Primary action accent buttons */
+.btn-primary,
+.btn-success,
+button[type="submit"].btn {
+	background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+	border-color: rgba(96, 165, 250, 0.4) !important;
+	color: #ffffff !important;
+	font-weight: 600;
+	border-radius: 8px;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+button[type="submit"].btn:hover {
+	filter: brightness(1.08);
+}
+
+.btn {
+	border-radius: 7px;
+}
+
+input, select, textarea {
+	border-radius: 7px;
+}
+
+.messageListItem {
+	border-left-color: #1e293b;
+}
+
+.messageListItem.selected {
+	background-color: rgba(37, 99, 235, 0.22);
+}
+
+.messageListItem.unseen {
+	border-left-color: #f59e0b;
+}
+
+/* AGPL-3.0 Open-Source Footer Attribution */
+#V-Login::after {
+	content: "Heaven's Light Mail • Open-Source Webmail (SnappyMail AGPL-3.0) • github.com/JohnnyM122/heavens-light-mail";
+	position: fixed;
+	bottom: 14px;
+	left: 0;
+	right: 0;
+	text-align: center;
+	font-size: 12px;
+	color: rgba(203, 213, 225, 0.72);
+	pointer-events: none;
+}
